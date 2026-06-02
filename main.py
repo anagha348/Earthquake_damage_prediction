@@ -4,6 +4,7 @@ from pathlib import Path
 
 from src.data_loader import load_data
 from src.preprocessing import deal_with_missing_values, categorical_encoding
+from src.feature_engineering import add_features
 from src.model import train_model, evaluate_model
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s — %(message)s")
@@ -15,6 +16,10 @@ SUBMISSION_PATH = Path("data/submission.csv")
 def main():
     log.info("Loading data...")
     X_train, y_train, X_test = load_data()
+
+    log.info("Adding engineered features...")
+    X_train = add_features(X_train)
+    X_test = add_features(X_test)
 
     log.info("Handling missing values...")
     X_train, numeric_fill, categorical_fill = deal_with_missing_values(X_train)
