@@ -53,6 +53,28 @@ Categorical columns are encoded with obfuscated lowercase ASCII characters. The 
 3. **Model** — `RandomForestClassifier` (100 trees, `max_depth=15`) as a quick, interpretable baseline.
 4. **Evaluation** — 80/20 stratified train/validation split, scored with micro-averaged F1 to match the competition metric. Final model is retrained on the full training set before generating the submission.
 
+## Second Approach — Feature Engineering
+
+Built on top of the baseline by adding 6 new features before training:
+
+| Feature | Reasoning |
+|---|---|
+| `superstructure_count` | Sum of all material flags — mixed construction may indicate weaker structure |
+| `secondary_use_count` | Sum of secondary use flags — multi-use buildings are often structurally compromised |
+| `area_per_floor` | `area_percentage / floors` — narrow footprint is more vulnerable to lateral forces |
+| `height_per_floor` | `height_percentage / floors` — taller stories amplify seismic sway |
+| `age_x_floors` | `age * floors` — old and tall is a compounded risk signal |
+| `geo_level_1_2` | Combined level 1 + 2 ID — captures sub-region damage patterns |
+
+---
+
+## Results
+
+| Experiment | Val F1 (micro) | Test F1 (micro) | Notes |
+|---|---|---|---|
+| Baseline | 0.6876 | 0.6847 | RandomForest, ordinal encoding, no feature engineering |
+| + Feature engineering | 0.7065 | 0.6839 | Val improved but test dropped — features overfit |
+
 ---
 
 ## How to Run
